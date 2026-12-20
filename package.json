@@ -18,7 +18,7 @@
     "@qodalis/angular-cli": "^2.13.0",
     "@qodalis/cli-guid": "^2.13.0",
     "@qodalis/cli-files": "^2.13.0",
-    "@qodalis/cli-users": "^2.12.2"
+    "@qodalis/cli-users": "^2.13.0"
   },
   "devDependencies": {
     "@angular/build": "^22.2.4",
