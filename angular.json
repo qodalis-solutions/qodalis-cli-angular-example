@@ -35,7 +35,8 @@
             "scripts": [],
             "styles": [
               "src/global_styles.css",
-              "node_modules/@qodalis/cli/assets/styles.css"
+              "node_modules/@qodalis/cli/assets/styles.css",
+              "node_modules/@qodalis/cli-panel/assets/cli-panel.css"
             ],
             "tsConfig": "tsconfig.app.json",
             "browser": "src/main.ts",
