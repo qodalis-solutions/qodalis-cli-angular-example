@@ -18,7 +18,7 @@ or to try the CLI in the browser without installing anything.
 | --- | --- |
 | [web-cli](https://github.com/qodalis-solutions/web-cli) | Source of every `@qodalis/*` package used here: the engine, the Angular/React/Vue wrappers and the plugins |
 | [cli-server-node](https://github.com/qodalis-solutions/cli-server-node), [cli-server-dotnet](https://github.com/qodalis-solutions/cli-server-dotnet), [cli-server-python](https://github.com/qodalis-solutions/cli-server-python) | Optional servers for remote commands, files and shells; this example runs without one |
-| [cli-server-dashboard](https://github.com/qodalis-solutions/cli-server-dashboard) | Admin dashboard for the servers |
+| [qodalis-console](https://github.com/qodalis-solutions/qodalis-console) | Qodalis Console, the admin UI for the servers |
 | [mcp-cli](https://github.com/qodalis-solutions/mcp-cli) | Connects Claude Code to a server |
 | [pwa-cli](https://github.com/qodalis-solutions/pwa-cli) | The CLI as a PWA and Android app |
 | **qodalis-cli-angular-example** | This repository |
@@ -36,15 +36,17 @@ npm run build   # production build into dist/demo
 | Package | Purpose |
 | --- | --- |
 | `@qodalis/angular-cli` | Angular components: `<cli>` (terminal) and `<cli-panel>` (collapsible panel) |
-| `@qodalis/cli`, `@qodalis/cli-core` | Engine and shared types (`CliOptions`, `ICliModule`) |
+| `@qodalis/cli-panel` | The panel itself (peer dependency of the Angular wrapper); its stylesheet is listed in `angular.json` |
+| `@qodalis/cli`, `@qodalis/cli-core` | Engine (the shell only) and shared types (`CliOptions`, `ICliModule`) |
+| `@qodalis/cli-preset-standard` | `standardPreset`: the usual commands (`nano`, `htop`, `json`, `cal`, ...), loaded on first use |
 | `@qodalis/cli-guid` | `guid` command |
 | `@qodalis/cli-files` | Virtual file system: `ls`, `cd`, `cat`, `grep`, `find` and more |
 | `@qodalis/cli-users` | Users, groups and sign-in |
 
 ## How it is wired
 
-Plugins are registered as modules. Each plugin exports an `ICliModule`; `src/app.module.ts` hands them to Angular's
-dependency injection with `resolveCliModuleProvider`:
+Plugins are registered as modules. Each plugin exports an `ICliModule`, and `standardPreset` is a list of them;
+`src/app.module.ts` hands them to Angular's dependency injection with `resolveCliModuleProvider`:
 
 ```typescript
 import { NgModule } from '@angular/core';
@@ -52,11 +54,13 @@ import { CliModule, resolveCliProviders, resolveCliModuleProvider } from '@qodal
 import { guidModule } from '@qodalis/cli-guid';
 import { filesModule } from '@qodalis/cli-files';
 import { usersModule } from '@qodalis/cli-users';
+import { standardPreset } from '@qodalis/cli-preset-standard';
 
 @NgModule({
     imports: [CliModule],
     providers: [
         resolveCliProviders(),
+        ...standardPreset.map((m) => resolveCliModuleProvider(m)),
         resolveCliModuleProvider(guidModule),
         resolveCliModuleProvider(filesModule),
         resolveCliModuleProvider(usersModule),
